@@ -1,0 +1,126 @@
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Purchase Hub",
+    LoadingTitle = "Purchase Hub",
+    LoadingSubtitle = "Ready",
+    ConfigurationSaving = {
+        Enabled = false
+    }
+})
+
+local Tab = Window:CreateTab("Purchases", 4483362458)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local Net = game:GetService("ReplicatedStorage")
+    .Modules.Packages._Index["sleitnick_net@0.2.0"].net
+
+local function EquipItem(ItemName)
+    local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local Humanoid = Character:WaitForChild("Humanoid")
+    local Backpack = LocalPlayer:WaitForChild("Backpack")
+
+    local Item = Backpack:FindFirstChild(ItemName)
+
+    if not Item then
+        Item = Character:FindFirstChild(ItemName)
+    end
+
+    if Item then
+        Humanoid:EquipTool(Item)
+        return Item
+    end
+
+    return nil
+end
+
+Tab:CreateButton({
+    Name = "Buy All Items",
+    Callback = function()
+
+        -- Buy Blank Card
+        Net["RE/Convenience"]:FireServer(
+            "PurchasePablo",
+            {
+                name = "Blank Card",
+                category = "Items"
+            }
+        )
+
+        task.wait(2)
+
+        -- Buy Card Reader
+        Net["RE/Convenience"]:FireServer(
+            "PurchasePablo",
+            {
+                name = "Card Reader",
+                category = "Items"
+            }
+        )
+
+        task.wait(2)
+
+        -- Buy Laptop
+        Net["RE/TechStore"]:FireServer(
+            "Purchase",
+            {
+                name = "Laptop",
+                category = "Tools"
+            }
+        )
+
+        task.wait(2)
+
+        -- Equip Laptop
+        local Laptop = EquipItem("Laptop")
+
+        task.wait(1)
+
+        -- Place Laptop
+        if Laptop then
+            Net["RF/InvokePlacement"]:InvokeServer(
+                "Place",
+                Laptop,
+                CFrame.new(
+                    280, 1.25, 1900.5,
+                    0.86602538824081, 0, -0.5,
+                    0, 1, 0,
+                    0.5, 0, 0.86602538824081
+                ),
+                false
+            )
+        end
+
+        task.wait(2)
+
+        -- Equip Card Reader
+        local CardReader = EquipItem("Card Reader")
+
+        task.wait(1)
+
+        -- Place Card Reader
+        if CardReader then
+            Net["RF/InvokePlacement"]:InvokeServer(
+                "Place",
+                CardReader,
+                CFrame.new(
+                    280, 1.25, 1900.5,
+                    0.86602538824081, 0, -0.5,
+                    0, 1, 0,
+                    0.5, 0, 0.86602538824081
+                ),
+                false
+            )
+        end
+
+        task.wait(2)
+
+        -- Buy 613
+        Net["RE/Leaked"]:FireServer(
+            "Buy",
+            "613"
+        )
+    end,
+})
